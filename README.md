@@ -14,15 +14,15 @@
 
 ### Main: モデルの「中身」を理解する
 
-**外部講義で、LLM・Physical AI・AIエンジニアリングを体系的に学んでいます**
+**外部講義で、LLM・Physical AI・AIエンジニアリング・World modelを体系的に学んでいます**
 
 | 分野 | 学んでいること |
 | --- | --- |
 | **LLM** | Transformer / Attentionの仕組み、事前学習とスケーリング則、SFT・LoRA・DPOによる追加学習、強化学習によるアラインメント、量子化、安全性、RAG・エージェント |
 | **Physical AI** | 模倣学習と強化学習によるロボットの行動学習、VLA(画像と言語から行動を出す基盤モデル)、シミュレーション環境での実験 |
 | **AI Engineering** | 学習したモデルの推論APIとしてのデプロイ、MLOps・CI/CDによる学習〜公開の自動化 |
+| **World Model** | 観測した世界を潜在状態として表現し、ダイナミクスを学習し、未来を予測して、方策と行動に結びつける |
 
-- 最終課題では、QLoRAでSFTを行ったあとDPOで好みを学習させ、Base → SFT → DPO と段階ごとの性能差を自分で検証
 
 **Transformerを0から自作する** — [Transformer0-1](https://github.com/miyamoto-gt/Transformer0-1)
 - Attentionをnumpyで手書きし、PyTorchで小さなTransformerを組み立てる

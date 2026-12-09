@@ -45,7 +45,7 @@ milestones:
   - { date: 2026-08-03, label: "hackit\nDMM award" }
   - { date: 2026-08-24, label: "Transformer\nfrom scratch" }
   - { date: 2026-10-25, label: "JPHACKS" }
-  - { data: 2026-12-08, label: "paper-to-design" }
+  - { date: 2026-12-08, label: "paper-to-design" }
 
 # 図の細かい設定
 top_languages: 6 # ヒートマップに出す言語の数

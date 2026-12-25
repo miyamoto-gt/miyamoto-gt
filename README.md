@@ -53,4 +53,4 @@
 
 ## Skills
 
-<img alt="skills" src="https://skillicons.dev/icons?i=python,pytorch,fastapi,js,ts,nodejs,express,react,tailwind,html,css,aws,git" />
+<img alt="skills" src="https://skillicons.dev/icons?i=python,pytorch,js,ts,html,css,aws,git" />

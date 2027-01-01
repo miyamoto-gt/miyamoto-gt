@@ -1,7 +1,7 @@
 ## Model Card
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/profile-charts-dark.svg" />
-  <img width="100%" alt="learning curve, language x domain, attention weights" src="assets/profile-charts-light.svg" />
+  <img width="100%" alt="learning curve, project x stage, attention weights" src="assets/profile-charts-light.svg" />
 </picture>
 
 ## 👋 Hi, I'm Miya

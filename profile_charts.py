@@ -1,8 +1,9 @@
-"""自分をモデルに見立てた評価グラフ(学習曲線 / 言語×分野 / Attention weights)を描く。
+"""自分をモデルに見立てた評価グラフ(学習曲線 / プロジェクト×開発工程 / Attention weights)を描く。
 
 使い方:
   python profile_charts.py            # GitHub API から実データを取得して描画
   python profile_charts.py --sample   # API を使わずサンプルデータで描画(見た目の確認用)
+  python profile_charts.py --sample --today 2029-06-01   # 数年後の見た目を確認する(assets は上書きしない)
 
 環境変数 GITHUB_TOKEN があれば API の利用制限が緩くなる(Actions では自動で入る)。
 出力: assets/profile-charts-dark.svg と assets/profile-charts-light.svg
@@ -11,6 +12,7 @@
 from __future__ import annotations
 
 import datetime as dt
+import hashlib
 import json
 import os
 import random
@@ -29,6 +31,8 @@ import yaml
 
 API = "https://api.github.com"
 OUT = Path("assets")
+STAGE_CACHE = OUT / "commit-stages.json"  # 調べ終わったコミットの工程。毎日ぜんぶ取り直さないための控え
+TODAY = dt.date.today()  # --today で差し替えられる
 
 THEMES = {
     "dark": dict(bg="#0d1117", fg="#e6edf3", sub="#8b949e", grid="#30363d",
@@ -112,6 +116,74 @@ def fetch_tools(gh, name: str, langs_allowed: set | None) -> set[str]:
             tools |= find_tools(text)
     return tools
 
+
+# ---- 開発工程の判定。上から順に見て、最初に当てはまった工程にする
+STAGES = ["Data", "Model", "Train", "Eval", "App"]
+# ① ファイルの場所と名前で決める(数字・記号で区切った単語として照合)
+STAGE_PATHS = [
+    ("Eval", r"tests?|eval\w*|check\w*|judge_csv|compare|plot|rollout|metrics?|bench\w*|overfitting|mse"),
+    ("Train", r"train\w*|finetune|sft|dpo|lora|optim\w*|gradient|differential\w*|break|exp|fix"),
+    ("Data", r"data|dataset|datasets|crawl|preprocess|scrape|refetch|reextract|chunks?|pages|index|"
+             r"tokenizer|tok|teacher|gen|make|dedupe|pandas|pandaw\d+"),
+    ("Model", r"model|models|attention|block|ffn|layernorm|embed|network|policy|transformer|regress\w*|regression\w*|linear|logistic\w*"),
+    ("App", r"server|api|app|backend|frontend|static|templates?|submission|legacy|router?|prompts?|"
+            r"pipeline|retriever|generator|docker\w*|deploy|infra"),
+]
+STAGE_EXT = {".html": "App", ".css": "App", ".js": "App", ".ts": "App", ".jsx": "App", ".tsx": "App",
+             ".dart": "App", ".tf": "App"}
+# ② 名前で決まらなければ、追加した行の中身で決める(当てはまった工程すべてに入れる)
+STAGE_CODE = {
+    "Data": r"read_csv|load_dataset|BeautifulSoup|\.dropna\(|\.merge\(|DataLoader",
+    "Model": r"nn\.Module|LinearRegression\(|LogisticRegression\(|ARIMA|SARIMAX|from_pretrained|softmax|sigmoid",
+    "Train": r"\.fit\(|\.backward\(|optimizer|Trainer\(|learning_rate",
+    "Eval": r"accuracy|_score\(|mean_squared_error|confusion_matrix|perplexity",
+    "App": r"FastAPI|Flask|streamlit|gradio|express\(",
+}
+
+
+def file_stages(path: str, patch: str) -> list[str]:
+    """変更したファイル1つが、どの開発工程のものか。コード以外(README など)は空のリスト。"""
+    ext = os.path.splitext(path)[1].lower()
+    if ext in STAGE_EXT:
+        return [STAGE_EXT[ext]]
+    if ext not in (".py", ".ipynb") or path.endswith("__init__.py"):
+        return []
+    # ファイル名を先に、なければ近いフォルダから順に見る(W5/plot.py は plot を優先)
+    for part in reversed(os.path.splitext(path)[0].lower().split("/")):
+        words = [w for w in re.split(r"[_\-\s.]+", part) if w]
+        for stage, pat in STAGE_PATHS:
+            if any(re.fullmatch(pat, w) for w in [part, *words]):
+                return [stage]
+    added = "\n".join(l for l in (patch or "").splitlines() if l.startswith("+"))
+    return [st for st, pat in STAGE_CODE.items() if re.search(pat, added)]
+
+
+def commit_stages(gh, name: str, sha: str) -> dict[str, float]:
+    """1コミットを1票とし、触ったファイルの工程に分ける(合計1。コードがなければ空)。"""
+    cnt = Counter()
+    for f in gh.get(f"/repos/{name}/commits/{sha}").get("files", []):
+        if f.get("status") == "removed" or "node_modules" in f["filename"]:
+            continue
+        st = file_stages(f["filename"], f.get("patch", ""))
+        for x in st:
+            cnt[x] += 1 / len(st)
+    total = sum(cnt.values())
+    return {k: round(v / total, 3) for k, v in cnt.items()}
+
+
+def rules_version() -> str:
+    """判定ルールを変えたら控えを作り直すための印。"""
+    return hashlib.sha1(repr((STAGE_PATHS, STAGE_EXT, STAGE_CODE)).encode()).hexdigest()[:10]
+
+
+def load_stage_cache() -> dict:
+    try:
+        c = json.loads(STAGE_CACHE.read_text(encoding="utf-8"))
+        return c["commits"] if c.get("rules") == rules_version() else {}
+    except (OSError, ValueError, KeyError):
+        return {}
+
+
 class GitHub:
     def __init__(self):
         self.s = requests.Session()
@@ -155,17 +227,33 @@ def fetch(cfg: dict) -> dict:
     names |= set(cfg.get("extra_repos") or [])
     names -= set(cfg.get("exclude_repos") or [])
 
-    repos = []
+    repos, cache, seen = [], load_stage_cache(), {}
+    budget = cfg.get("max_new_commits", 600)  # 1回で新しく調べる数の上限(API の制限対策。残りは次の日に続きから)
     for name in sorted(names):
         try:
             info = gh.get(f"/repos/{name}")
             langs = gh.get(f"/repos/{name}/languages")
-            commits = [c["commit"]["author"]["date"][:10]
-                       for c in gh.pages(f"/repos/{name}/commits", since=since)
-                       if is_mine(c, user, my_emails)]
+            mine_c = [c for c in gh.pages(f"/repos/{name}/commits", since=since) if is_mine(c, user, my_emails)]
+            commits = [c["commit"]["author"]["date"][:10] for c in mine_c]
         except requests.HTTPError as e:
             print(f"skip {name}: {e}", file=sys.stderr)
             continue
+        work = []  # (日付, {工程: 割合})
+        for c in mine_c:
+            if len(c.get("parents", [])) > 1:  # マージは数えない
+                continue
+            sha = c["sha"]
+            if sha not in cache:
+                if budget <= 0:
+                    continue
+                budget -= 1
+                try:
+                    cache[sha] = commit_stages(gh, name, sha)
+                except requests.RequestException as e:
+                    print(f"stage skip {name}@{sha[:7]}: {e}", file=sys.stderr)
+                    continue
+            seen[sha] = cache[sha]
+            work.append((c["commit"]["author"]["date"][:10], cache[sha]))
         tools = (cfg.get("tool_overrides") or {}).get(name) or []
         if not tools and cfg.get("heatmap_rows", "languages") in ("tools", "groups"):
             mine = (cfg.get("my_languages") or {}).get(name)
@@ -173,8 +261,11 @@ def fetch(cfg: dict) -> dict:
                 tools = sorted(fetch_tools(gh, name, set(mine) if mine else None))
             except requests.HTTPError as e:
                 print(f"tools skip {name}: {e}", file=sys.stderr)
-        repos.append(dict(name=name, topics=info.get("topics", []), languages=langs, commits=commits, tools=tools))
+        repos.append(dict(name=name, topics=info.get("topics", []), languages=langs, commits=commits, tools=tools, work=work))
         print(f"{name}: {len(commits)} commits, topics={info.get('topics', [])}", file=sys.stderr)
+    OUT.mkdir(exist_ok=True)
+    STAGE_CACHE.write_text(json.dumps({"rules": rules_version(), "commits": seen}, indent=0, sort_keys=True) + "\n",
+                           encoding="utf-8")
     return {"repos": repos}
 
 
@@ -182,12 +273,12 @@ def sample(cfg: dict) -> dict:
     """見た目確認用のダミーデータ。"""
     rnd = random.Random(0)
     start = dt.date.fromisoformat(str(cfg["start"]))
-    span = (dt.date.today() - start).days
+    span = (TODAY - start).days
 
     def dates(n, lo=0.0, hi=1.0):
         return [str(start + dt.timedelta(days=int(span * rnd.uniform(lo, hi)))) for _ in range(n)]
 
-    return {"repos": [
+    data = {"repos": [
         dict(name="miyamoto-gt/chatbot", topics=["web-app"], languages={"JavaScript": 9000, "HTML": 4000, "CSS": 3000}, commits=dates(25, .15, .35)),
         dict(name="miyamoto-gt/weather_model", topics=["data-analysis"], languages={"Python": 12000, "Jupyter Notebook": 30000}, commits=dates(20, .25, .45)),
         dict(name="miyamoto-gt/weather_predict_site", topics=["web-app", "data-analysis"], languages={"Python": 5000, "JavaScript": 3000, "HTML": 2000, "CSS": 2000}, commits=dates(15, .35, .5)),
@@ -195,6 +286,9 @@ def sample(cfg: dict) -> dict:
         dict(name="Hackit-2026/Team18", topics=[], languages={"JavaScript": 25000, "Python": 8000, "HTML": 5000, "CSS": 6000}, commits=dates(30, .75, .85)),
         dict(name="jphacks/kz_2607", topics=[], languages={"Python": 18000, "TypeScript": 22000}, commits=dates(35, .9, 1)),
     ]}
+    for r in data["repos"]:
+        r["work"] = [(d, {rnd.choice(STAGES): 1.0}) for d in r["commits"]]
+    return data
 
 
 # ---------------------------------------------------------------- 集計
@@ -270,35 +364,73 @@ def months_between(start: dt.date, end: dt.date) -> list[dt.date]:
     return out
 
 
+def power_law(n: float, scale: float, alpha: float) -> float:
+    """スケーリング則と同じ「べき乗」の loss。始めは速く、その後は何年たっても少しずつ下がり続ける。
+    (以前の 1/(1+n/100) は、コミットが増えると0に張り付いて動きが見えなくなる)"""
+    return 2.5 * (1 + n / scale) ** -alpha
+
+
+def project_name(repo: str, cfg: dict) -> str:
+    """図に出すプロジェクト名。project_names で同じ名前を付けたリポジトリは1行にまとまる。"""
+    return (cfg.get("project_names") or {}).get(repo) or repo.split("/")[-1]
+
+
 def learning_curve(data: dict, cfg: dict):
-    """train loss = 累計コミット数から、val loss = 触った(言語, 分野)の組の数から計算する。
+    """train loss = 累計コミット数から、val loss = 初めて経験した(プロジェクト, 工程)の組の数から計算する。
     どちらも「経験が増えるほど下がる」比喩としての loss。"""
     start = dt.date.fromisoformat(str(cfg["start"]))
-    months = months_between(start, dt.date.today())
+    months = months_between(start, TODAY)
     first_seen: dict[tuple, str] = {}
     all_commits = []
     for r in data["repos"]:
-        if not r["commits"]:
-            continue
         all_commits += r["commits"]
-        first = min(r["commits"])
-        for lang in repo_languages(r, cfg):
-            for dom in repo_domains(r, cfg) or ["other"]:
-                key = (lang, dom)
-                first_seen[key] = min(first_seen.get(key, first), first)
+        for day, stages in r.get("work", []):
+            for st in stages:
+                key = (project_name(r["name"], cfg), st)
+                first_seen[key] = min(first_seen.get(key, day), day)
 
     # 各月の末日(今月は今日)時点の値を、x = 月の位置 + 経過割合 に置く
-    today = dt.date.today()
     xs, train, val = [0.0], [2.5], [2.5]
     for i, m in enumerate(months):
         next_m = (m.replace(day=28) + dt.timedelta(days=4)).replace(day=1)
-        end = min(next_m, today + dt.timedelta(days=1))
+        end = min(next_m, TODAY + dt.timedelta(days=1))
         n_commits = sum(c < str(end) for c in all_commits)
         n_pairs = sum(d < str(end) for d in first_seen.values())
         xs.append(i + (end - m).days / (next_m - m).days)
-        train.append(2.5 / (1 + n_commits / 100))
-        val.append(2.5 / (1 + n_pairs / 4))
+        train.append(power_law(n_commits, 10, 0.35))
+        val.append(power_law(n_pairs, 2, 0.5))
     return months, xs, train, val, len(all_commits)
+
+
+def month_ticks(months: list[dt.date]) -> tuple[list[int], list[str]]:
+    """期間に合わせて目盛りを間引く(毎月 → 3か月 → 半年 → 1年)。年は最初の目盛りと、年が変わった所に書く。"""
+    n = len(months)
+    step = next((s for s, limit in ((1, 15), (3, 48), (6, 96)) if n <= limit), 12)
+    pos = [i for i, m in enumerate(months) if (m.month - 1) % step == 0]
+    if not pos or (pos[0] > 0 and step == 1):
+        pos = [0, *pos]
+    labels, year = [], None
+    for i in pos:
+        m = months[i]
+        labels.append(m.strftime("%b") + (f"\n{m.year}" if m.year != year else ""))
+        year = m.year
+    return pos, labels
+
+
+def project_stage(data: dict, cfg: dict):
+    """各プロジェクトで、どの工程に手を動かしたか(行ごとに合計1)。自分のコミット1つを1票として数える。
+    行は最近さわった順。top_projects 件だけ出すので、何年続けても行は増えすぎない。"""
+    mat: dict[str, Counter] = defaultdict(Counter)
+    last: dict[str, str] = {}
+    for r in data["repos"]:
+        p = project_name(r["name"], cfg)
+        for day, stages in r.get("work", []):
+            if stages:
+                mat[p].update(stages)
+                last[p] = max(last.get(p, day), day)
+    rows = sorted(mat, key=lambda p: last[p], reverse=True)[: cfg.get("top_projects", 8)]
+    v = np.array([[mat[p][s] for s in STAGES] for p in rows]) if rows else np.zeros((0, len(STAGES)))
+    return rows, STAGES, v / np.maximum(v.sum(axis=1, keepdims=True), 1e-9)
 
 
 def tool_domain(data: dict, cfg: dict):
@@ -355,7 +487,7 @@ def attention(data: dict, cfg: dict):
     """直近 N 日のコミットを分野ごとに数え、合計1の重みにする。
     attention_days: all なら、開始月からの全期間で数える。"""
     days = cfg.get("attention_days", 30)
-    cutoff = str(cfg["start"]) if str(days).lower() == "all" else str(dt.date.today() - dt.timedelta(days=int(days)))
+    cutoff = str(cfg["start"]) if str(days).lower() == "all" else str(TODAY - dt.timedelta(days=int(days)))
     cnt = Counter()
     for r in data["repos"]:
         doms = repo_domains(r, cfg)
@@ -377,6 +509,37 @@ def setup_font():
             return
 
 
+def place_labels(fig, ax, marks, legend, curves, color):
+    """節目の文字を、ほかの文字・線・枠と重ならない位置に置く。
+    新しい節目を優先し、置く場所がない古い節目は★だけ残す(年数が増えても読めるように)。"""
+    fig.canvas.draw()
+    rend = fig.canvas.get_renderer()
+    frame, px = ax.get_window_extent(rend), fig.dpi / 72
+    used = [legend.get_window_extent(rend)]
+    x, *ys = curves
+    fine = np.linspace(x[0], x[-1], 600)
+    lines = [ax.transData.transform(np.column_stack([fine, np.interp(fine, x, y)])) for y in ys]
+    stars = ax.transData.transform([(a, b) for a, b, _ in marks]) if marks else np.zeros((0, 2))
+    points = np.vstack([*lines, stars])
+    for xi, yi, label in reversed(marks):
+        for dy in (16, -16, 32, -32, 50, -50, 70, -70, 92, -92):
+            placed = None
+            for ha in ("center", "left", "right"):
+                txt = ax.annotate(label, (xi, yi), xytext=(0, dy), textcoords="offset points", ha=ha,
+                                  va="bottom" if dy > 0 else "top", fontsize=11, color=color)
+                box = txt.get_window_extent(rend).padded(2 * px)
+                inside = box.x0 >= frame.x0 and box.x1 <= frame.x1 and box.y0 >= frame.y0 and box.y1 <= frame.y1
+                hit = ((points[:, 0] > box.x0) & (points[:, 0] < box.x1)
+                       & (points[:, 1] > box.y0) & (points[:, 1] < box.y1)).any()
+                if inside and not hit and not any(box.overlaps(u) for u in used):
+                    placed = box
+                    break
+                txt.remove()
+            if placed is not None:
+                used.append(placed)
+                break
+
+
 def draw(data: dict, cfg: dict, theme: str, path: Path, is_sample: bool):
     t = THEMES[theme]
     plt.rcParams.update({
@@ -393,31 +556,33 @@ def draw(data: dict, cfg: dict, theme: str, path: Path, is_sample: bool):
     # ① 学習曲線
     months, x, train, val, n = learning_curve(data, cfg)
     ax = axs[0]
-    ax.plot(x, train, "o-", c=t["train"], ms=6, lw=2.2, label="train loss (commits)")
-    ax.plot(x, val, "o--", c=t["val"], ms=6, lw=2.2, label="val loss (new language × domain)")
-    last_xi, flip = -9.0, False
+    ms = 6 if len(months) <= 24 else 3  # 長くなったら点を小さくする
+    ax.plot(x, train, "o-", c=t["train"], ms=ms, lw=2.2, label="train loss (commits)")
+    ax.plot(x, val, "o--", c=t["val"], ms=ms, lw=2.2, label="val loss (new project × stage)")
+    # 目盛りは月の1日の位置に置く(線の右端 = 今日)
+    ax.set_xticks(*month_ticks(months))
+    ax.set_xlim(-.1, len(months))
+    ax.set_ylim(0, 2.7)
+    marks = []
     for ms in sorted(cfg.get("milestones") or [], key=lambda m: str(m["date"])):
         d = dt.date.fromisoformat(str(ms["date"]))
         i = (d.year - months[0].year) * 12 + d.month - months[0].month
-        if d > dt.date.today() or i < 0:
+        if d > TODAY or i < 0:
             continue
         xi = i + (d.day - 1) / 31
         yi = float(np.interp(xi, x, train))
-        flip = (not flip) if xi - last_xi < 0.9 else False  # 近い節目は上下交互に置く
-        last_xi = xi
-        ax.plot([xi], [yi], marker="*", ms=15, c=t["fg"], zorder=3)
-        ax.annotate(ms["label"], (xi, yi), xytext=(0, 20 if flip else -38), textcoords="offset points",
-                    ha="center", fontsize=11, color=t["sub"])
-    # 目盛りは各月の1日の位置に置く(線の右端 = 今日)
-    ax.set_xticks(list(range(len(months))), [m.strftime("%b") for m in months])
-    ax.set_xlim(-.1, len(months))
-    ax.set_ylim(0, 2.7)
+        ax.plot([xi], [yi], marker="*", ms=15 if len(months) <= 24 else 11, c=t["fg"], zorder=3)
+        marks.append((xi, yi, ms["label"]))
     ax.set_title(f"Learning Curve — {cfg['user']}  ({n} commits)", loc="left")
-    ax.legend(frameon=False, fontsize=11, loc="upper right")
+    legend = ax.legend(frameon=False, fontsize=11, loc="upper right")
+    milestone_labels = (ax, marks, legend, (x, train, val))  # 文字の配置は全体の大きさが決まってから
 
-    # ② 言語 × 分野
+    # ② プロジェクト × 開発工程(heatmap_rows で以前の表にも戻せる)
+    by_stage = cfg.get("heatmap_rows", "stages") == "stages"
     by_tools = cfg.get("heatmap_rows", "languages") in ("tools", "groups")
-    if by_tools:
+    if by_stage:
+        (langs, doms, v), cell_names = project_stage(data, cfg), None
+    elif by_tools:
         langs, doms, v, cell_names = tool_domain(data, cfg)
     else:
         (langs, doms, v), cell_names = language_domain(data, cfg), None
@@ -444,7 +609,7 @@ def draw(data: dict, cfg: dict, theme: str, path: Path, is_sample: bool):
                 if names:
                     ax.text(j, i + 0.2, "\n".join(names), ha="center", va="center", linespacing=1.15,
                             fontsize=7 if small else 8, color=color, alpha=0.85)
-    ax.set_title(cfg.get("heatmap_title", ("Tools × Domain" if cfg.get("heatmap_rows") == "tools" else "What I use in each field") if by_tools else "Language × Domain"), loc="left")
+    ax.set_title(cfg.get("heatmap_title", "Project × Stage" if by_stage else ("Tools × Domain" if cfg.get("heatmap_rows") == "tools" else "What I use in each field") if by_tools else "Language × Domain"), loc="left")
 
     # ③ Attention weights
     items = attention(data, cfg)
@@ -460,14 +625,20 @@ def draw(data: dict, cfg: dict, theme: str, path: Path, is_sample: bool):
     period = "all time" if str(days).lower() == "all" else f"last {days} days"
     ax.set_title(f"Attention weights — {period}", loc="left")
 
-    stamp = f"updated {dt.date.today()}" + ("  ·  SAMPLE DATA" if is_sample else "")
+    stamp = f"updated {TODAY}" + ("  ·  SAMPLE DATA" if is_sample else "")
     fig.text(.995, .01, stamp, ha="right", fontsize=10, color=t["sub"])
     plt.tight_layout()
+    place_labels(fig, *milestone_labels, color=t["sub"])
     fig.savefig(path)
     plt.close(fig)
 
 
 def main():
+    global TODAY
+    out = OUT
+    if "--today" in sys.argv:
+        TODAY = dt.date.fromisoformat(sys.argv[sys.argv.index("--today") + 1])
+        out = Path("preview")
     text = Path("profile_config.yml").read_text(encoding="utf-8")
     text = re.sub(r"\}\s*\.+\s*$", "}", text, flags=re.M)  # 「}.」のような行末の余計なピリオドを消す
     try:
@@ -477,9 +648,9 @@ def main():
     is_sample = "--sample" in sys.argv
     data = sample(cfg) if is_sample else fetch(cfg)
     setup_font()
-    OUT.mkdir(exist_ok=True)
+    out.mkdir(exist_ok=True)
     for theme in THEMES:
-        p = OUT / f"profile-charts-{theme}.svg"
+        p = out / f"profile-charts-{theme}.svg"
         draw(data, cfg, theme, p, is_sample)
         print(f"wrote {p}")
 

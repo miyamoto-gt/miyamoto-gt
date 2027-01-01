@@ -47,6 +47,17 @@ milestones:
   - { date: 2026-10-25, label: "JPHACKS" }
   - { date: 2026-12-08, label: "paper-to-design" }
 
+# 行列(Project × Stage)に出すプロジェクト名。書かなければリポジトリ名になる
+# 同じ名前を付けたリポジトリは1行にまとまる
+project_names:
+  Hackit-2026/Team18: AIZUCHI
+  jphacks/kz_2607: TSUMUGI
+  miyamoto-gt/weather_model: weather
+  miyamoto-gt/weather_predict_site: weather
+  miyamoto-gt/KIT_LLM_RAG: KIT RAG
+
 # 図の細かい設定
-top_languages: 6 # ヒートマップに出す言語の数
+heatmap_rows: stages # 行列の中身(stages = プロジェクト × 開発工程 / languages = 以前の言語 × 分野)
+top_projects: 8 # 行列に出すプロジェクトの数(最近さわった順)
+top_languages: 6 # heatmap_rows: languages のときに出す言語の数
 attention_days: all # Attention weights の期間(all = 開始月からずっと / 30 などの数字 = 直近の日数)

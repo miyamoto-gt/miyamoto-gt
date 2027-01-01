@@ -1,0 +1,493 @@
+{
+"commits": {
+"002eb4a1b732a76428f4bcbff92f6702e1e034d4": {
+"Model": 1.0
+},
+"021d1563b58cb2fa37f82a197c9b86edd61155b4": {},
+"02d7e4e97bf4b2ad889ebb10bc65ec6245a241c3": {
+"Model": 1.0
+},
+"04ca54b595d7abcd2332dba09d24083a27d99250": {
+"Eval": 0.5,
+"Model": 0.5
+},
+"053463294f862c23caa4bca05cc0332af9a55590": {
+"Eval": 0.333,
+"Model": 0.458,
+"Train": 0.208
+},
+"060fa93e2f5d1be17be690b485cf60591e070561": {
+"App": 1.0
+},
+"0690da15f48bc816c4425c26640918a1e1f1b25c": {
+"Eval": 0.333,
+"Model": 0.333,
+"Train": 0.333
+},
+"09d69a21db12e606d3c2656d48ccf4ad1fd8095f": {},
+"0a55b094a0167a757c72e42eda3d07c8d9d6130d": {},
+"0aafd7b171a5d9fa828e5e971b3d72522a40292f": {
+"Model": 1.0
+},
+"0bb2e7cd7ec04c3a80539ceacb7b7cf7dffb19ba": {},
+"0dd5f7920b43a42388cdadeff15da73f88c25b5d": {
+"App": 0.667,
+"Data": 0.333
+},
+"0e18ce690dbfc8606fe5e608f9d8f9553e0c9567": {
+"Model": 1.0
+},
+"0f5202021828b18ee85581593c7fb4db77f46969": {},
+"103d2c1317dee98f7302ee803bb591b62602a5ce": {
+"App": 0.333,
+"Data": 0.5,
+"Eval": 0.167
+},
+"1184fb30438dafc8482661f4d82032b0801a8d56": {
+"Data": 0.333,
+"Eval": 0.333,
+"Train": 0.333
+},
+"11f220e45cb42cb0612c003966e25234278ca564": {
+"App": 0.905,
+"Data": 0.048,
+"Eval": 0.048
+},
+"12878f0512e994d7e2a009a7e8a299c4c3e2cbbd": {},
+"12f17233fb0895dc1f0f54e5e884cd47b33aa7a7": {},
+"154a1fdd00a5dec4e3b81d78ff73abab0a23aca7": {
+"Eval": 0.667,
+"Train": 0.333
+},
+"157e4f023daae21364f59b42f26167e806b8e9b7": {},
+"177f4c6d495ad01212fd34bf33f123a412a342ed": {
+"App": 1.0
+},
+"1886a4f2b59084d594375f017f01e0f0974e3772": {
+"App": 0.176,
+"Data": 0.412,
+"Eval": 0.412
+},
+"1ae9ce73df1cd1d3ddf5f29a2b35dcb34c840c91": {},
+"1f65d4fcbf7df471158b2c16627d328e069bdc4a": {
+"Eval": 0.667,
+"Train": 0.333
+},
+"23ba35f94efc925cd85b026e8f9f3ced6fa44ca6": {
+"App": 0.333,
+"Data": 0.667
+},
+"254c3656d4e31f71ae0f5938dfce6bbd68caffff": {
+"App": 0.056,
+"Data": 0.222,
+"Eval": 0.5,
+"Model": 0.056,
+"Train": 0.167
+},
+"26853ff4c4ab0c632e66d8d44d13d68af7d6e46c": {},
+"28be8cd9758bc0d9eb3d1516736d62b41132a680": {},
+"28c62adbde6aa638a51e866b284c5bac59714211": {
+"Data": 0.053,
+"Eval": 0.579,
+"Model": 0.316,
+"Train": 0.053
+},
+"2969990983e09b62237b53896b8f5fcab0dcd2d3": {},
+"2bdb7046eb68204339bf7f4d91a4ab105d5d072a": {},
+"2bdce71efc0a58f2401fd15df39a55ed21c06b42": {},
+"2cb8964e50dbae3a107b3ac0966c132a5eaa9756": {
+"Model": 1.0
+},
+"33c4b626b070e633cfefd117e8c2801d4704c05d": {
+"App": 0.5,
+"Eval": 0.5
+},
+"353e7fde94724b8892b218b67fce0a838823ad59": {
+"App": 0.5,
+"Model": 0.5
+},
+"35fa234b4f969c31a869a827b53f93b619192841": {
+"Train": 1.0
+},
+"3c0f8db185a7cde0dff2b5ff1f202c3a7f812cc3": {},
+"3c76f3b00a70cdeeb352520b807482935c58b6c6": {
+"Model": 1.0
+},
+"3db901e2a0cf7f8f32b2dae9e44c05ee9cdf6eb1": {
+"App": 0.667,
+"Eval": 0.333
+},
+"3e13fc3d4e16fc17e9e8a02cd11b4fd0a6388908": {},
+"3e7139aa6de83722d7342d3148908de5e921ce10": {
+"Model": 1.0
+},
+"3ea07a45cbf682c925aabf0d6b57ca7a3802a4ed": {},
+"3faec517533cfddccc72e75aaa8eda5f74d4b426": {},
+"407243d91c55732b63273a4481b17c171b8f3f13": {},
+"413b5b377777bc3b99b784cbb71264968be90c8e": {
+"Data": 1.0
+},
+"44ad7e73829fa0f794e3fab6bf29ef1e55dc0479": {
+"Eval": 0.333,
+"Model": 0.333,
+"Train": 0.333
+},
+"4526bb071c144e9d2e2dd9cdb01a9f03654890c1": {},
+"46386abf12d9a7982294d5682a1fe2dd54cdf931": {},
+"465c22289c16764b479b1474257f645ee091379b": {},
+"46757437ca9799a0ff40bde6c42940d211ab16bb": {},
+"475ba3c5c814da27ef6557413308ebb0ed5bcb2d": {
+"Eval": 0.25,
+"Model": 0.5,
+"Train": 0.25
+},
+"47700f046dcd66ab6efd486928fbb7ba46b9d1c4": {},
+"48f7d32f6ff969ab94014a222b50c5b156d5a2d4": {
+"App": 0.75,
+"Eval": 0.25
+},
+"49f1530b77821c1824e44fd09faefa2c692676c6": {},
+"4a98a03b81e89c57000a27a58b8eb6fb1bba94b0": {},
+"4bb7583bbef1e1d0ea2732a40d33db7a8f70e597": {},
+"4e24db47835d9d46231aae9aa9ecbe5e329c66d5": {},
+"4e29952b5c67e11155413d958851aa3c6126e44b": {},
+"4ece97d8aba4d996aa51aa495c1c68ac8607b6fb": {},
+"519ccefd35345028677eea1d2edb9529b471548c": {
+"App": 1.0
+},
+"527f5ee133142fda2fddb8eecde8972b33919230": {
+"Eval": 1.0
+},
+"52ab792e19d67e31d376db03d88dd28628b2820d": {
+"Eval": 1.0
+},
+"539a2090783ce83ecf30cc20484bfcbc8cd6cbae": {},
+"550a89f0aa7b1eaf0959546a5dfc5b02fef2f708": {
+"Eval": 1.0
+},
+"5634120b6907ac7d7c7c520d2f363c06e7528600": {},
+"5851fc997adcb389856f18772f55d5cab8e98495": {
+"Eval": 1.0
+},
+"59bb62ca13bf38cb3029473f98e2ec108c393c2c": {
+"Eval": 1.0
+},
+"5a8cad50b2043803c33052e2e161d82d47b974eb": {},
+"5c3155cddebaa28e92ee24d93b4548d0c70bc56b": {
+"Train": 1.0
+},
+"5cf4a48d1131fd103e72b702c73d1c453abec7ce": {
+"Data": 1.0
+},
+"5d31a1f5934a9c5bc018b94af2debb0d4d73502f": {},
+"5df6cd90e924ff351ea08dc2a2e1db2ea6f14e4e": {
+"Model": 1.0
+},
+"5f9d45ae6a0fc1c7f6e53045ebdf12ebdf0899af": {},
+"606e4c439be1a8c15674b094c06c914e9507583e": {},
+"60d1f0473a00011d15fb7ffd7510da40bd6a528c": {
+"Eval": 0.5,
+"Model": 0.5
+},
+"61b4715ea0335d70c359aed75814c0f8a73149a7": {},
+"63dcfc14042d7cf69ae0049fd254c72231d50654": {},
+"6506001a7b0d6aa554b076a73a09c5b3b13950a9": {
+"Train": 1.0
+},
+"65354eeb95481d7ba9c224e775bf1b7980b9797e": {},
+"67e5bee82a01c23da910838a64e2b3328c58d83b": {
+"Eval": 0.25,
+"Model": 0.25,
+"Train": 0.5
+},
+"6a1fd002a0664889a43b2f43979d4a1963054342": {
+"Train": 1.0
+},
+"6c7aafe2fa6b5baafa785b1319b0c71f260f6b92": {},
+"6edb8e59a7b4428f88cb355e2c900d310f0fb5a1": {
+"Data": 1.0
+},
+"6edd629090d1ec1040bc00865be1283ca231b7f8": {},
+"70ce2fd56b642d8aba48be3b42fe4cd31101bc04": {
+"Eval": 0.5,
+"Train": 0.5
+},
+"718da4c5e5202d4c543e7c41b806872141a09ec7": {
+"App": 1.0
+},
+"72b98d4b40e251c9e3cd718cf31a998ccc604c76": {},
+"75d602f7bdee312c8f5ac23462f760730e953102": {},
+"77a9618cecc1ba3ce9438198bd3f839e6b981823": {
+"App": 1.0
+},
+"7ae90805cefbea4063463835e32353ccefeed98a": {
+"App": 1.0
+},
+"7af8cb29b49c9d0f84bc6cf311c73f2b13ee78bf": {
+"Eval": 0.5,
+"Model": 0.5
+},
+"7c4c56aa6393754aa2a8bc7ebc90ea59aeea5183": {},
+"7cb69fb1cd069bfca25d46bda694f246066bab55": {
+"App": 0.615,
+"Data": 0.308,
+"Eval": 0.077
+},
+"7dbd8183b1450801b9eb2a6db3eb1892c0fcf7e0": {
+"App": 0.667,
+"Eval": 0.333
+},
+"8015953f739ef5456889560a5f4ddd00d317c3db": {},
+"801742f869617718f2f19b9f21fe64a13485ba84": {
+"Data": 0.5,
+"Model": 0.5
+},
+"82b5b54c34baf6d1a494bd550dcdfaecf9a4586c": {},
+"8788d32b30da23e6f9f543b8e181456fccf409a3": {
+"App": 0.333,
+"Data": 0.667
+},
+"88cfc43cf8458e7fccf5f1d8c6ec8b6aa8a01a05": {
+"App": 0.8,
+"Eval": 0.2
+},
+"89a1712f6c3c4b8eb09384d5fbb0808db24b04c5": {
+"Data": 1.0
+},
+"8a0dac634ecf5c9689c3bbc010d9376f0b7223ef": {
+"App": 0.7,
+"Eval": 0.2,
+"Train": 0.1
+},
+"8a1027aa846732c9e0bd93db5c0420977defcf94": {},
+"8aea649d9af2bc58e865cf24eaab006f703e479c": {},
+"8b2e94f572a3f8dc873fbca3a8fca122e7fadc09": {},
+"8cc03d913a0d2ddf05752d2d81787527849d4be3": {},
+"8d7d0d827c45c0dafa82540755ab7277c018c218": {},
+"8ef4e25f5b9ac7aeb9a731d9e56afd7331c4129c": {},
+"91fb3fbebcef5289438b1ddbfe411f7b9d087307": {},
+"9329546e752ace16a1454d70a6d7a2c46c2af1b3": {},
+"94834bc420f8dbade5f4da2218da6d3962f2c13c": {},
+"959c5f0a54593da9dfa5a9bc1d03e625ba3e6d4f": {
+"Eval": 0.385,
+"Model": 0.115,
+"Train": 0.5
+},
+"95c26c80123b88142520062d712887c9720cb44c": {},
+"95d8fb57f9316fee7f34d9635aa20e6281747303": {},
+"97166144fe593abd773b8c00f23c942590ea1158": {
+"App": 1.0
+},
+"97ba18e1680add364134874b2d90fa8741135455": {},
+"989203ae0789a66672d60008c28cfa2c5fc1d0ab": {
+"Data": 0.333,
+"Model": 0.667
+},
+"98a1e706e03274089419be64b4ef4e53a59d31fd": {
+"App": 1.0
+},
+"98c24e2b25e295ba35be8efea933b7a2cfeb04ff": {},
+"9d12a92ee8d315678def6963daa8b0ba3d1dcd58": {
+"App": 0.083,
+"Data": 0.333,
+"Eval": 0.167,
+"Model": 0.417
+},
+"9f91246ad7c6f814a43b96e631c4fa420bb132c0": {},
+"9ff17979cdcff191476a5bb75652c9fbb2b06864": {
+"App": 0.6,
+"Eval": 0.4
+},
+"a35e650dc6532dbbc47ce16f634dddb9e0745112": {},
+"a6b6b491e6e09a3cebe2fa7e96b8f2ef67807cac": {
+"Eval": 0.333,
+"Train": 0.667
+},
+"a8206c5aa4796e7b3d545b7c7ceec76f172f3aca": {
+"Eval": 0.667,
+"Train": 0.333
+},
+"aa08370f784895f97f1c31089da41abe1aacb939": {
+"Train": 1.0
+},
+"ab0324f760ea6e8b4e13ea45bd06f5b092253ddd": {},
+"abf53956e636c8bdad3694c929081495fd33573b": {
+"App": 1.0
+},
+"ac179ecbf5250eafbef61856feb236b543d7fa78": {
+"App": 0.6,
+"Eval": 0.2,
+"Model": 0.1,
+"Train": 0.1
+},
+"ac828449fe7777aa23f43006bf6f23c89c144843": {
+"App": 0.5,
+"Data": 0.5
+},
+"ad07b159800355ea259c7df125734eca615a7437": {
+"App": 0.5,
+"Data": 0.375,
+"Eval": 0.125
+},
+"ad0e73fb36c76c76f3956dc7014d077cd9f58248": {
+"Model": 1.0
+},
+"ae576e52913b3b615e33a054545dc4da39303bc9": {
+"App": 0.231,
+"Data": 0.231,
+"Eval": 0.385,
+"Train": 0.154
+},
+"ae9fa12b40552631693e2632f7af261d07fe330f": {
+"App": 0.5,
+"Eval": 0.5
+},
+"b20f692cfbbb9394ab44d57d592781801d740baf": {},
+"b25c59e275e4f158af46da88c899de09fdd26359": {
+"Eval": 0.571,
+"Model": 0.143,
+"Train": 0.286
+},
+"b2971acfd57a2b4d7cd60398d3d286f4ea2c6ebb": {
+"Model": 1.0
+},
+"b2b2f4a2bb274d7b3081ccd6be6fa3c3114d5119": {},
+"b2c8076d60dcab01ad4829a52a6caa60389795e0": {
+"App": 1.0
+},
+"b42c1b905c4afe468c6a9f70fb3c5ddc05acd5a2": {},
+"b6a1694640bb6f8c0293daab468acba2e12dbfb5": {
+"Model": 0.667,
+"Train": 0.333
+},
+"b7a130c40a5f0abdd198c0b83e8dd4ec6a5888b8": {
+"Model": 1.0
+},
+"bc09ee52d3792e0cdfa2e4acc292594afdff4b55": {
+"Model": 1.0
+},
+"bf4761b48b8dbf8b3bcc1cea2794cc27ae98e9d2": {
+"Train": 1.0
+},
+"bf54d7485d95856e57a83cdb83f00b3c2da4e664": {
+"Eval": 1.0
+},
+"c097170bf5271e054850121ecfa13e9d173d8722": {
+"Data": 0.333,
+"Model": 0.667
+},
+"c190d1f05f104f5a5266b37975659441894d136f": {
+"Data": 0.125,
+"Eval": 0.625,
+"Model": 0.125,
+"Train": 0.125
+},
+"c676f2cd562e1339b438bb26cbb56b22d42d09c0": {
+"Eval": 1.0
+},
+"c89e17b34e16d8957ea6ecfc0de37408e42e107b": {},
+"cb5c4222d6bce34cdb7b26ce3ca33ebe6ffc4d30": {},
+"cd00e47f4288db9498d20ebf547edfb6973599cc": {
+"App": 0.706,
+"Eval": 0.176,
+"Model": 0.118
+},
+"cddc9e5893367dd7be0201b79b7fa844cd536ef1": {
+"Data": 1.0
+},
+"ce97a20e65640a2df2432b3625f0ffa0b7adf0a2": {
+"Model": 1.0
+},
+"cf53daed542982943a5c595ae6453da96a851cf6": {
+"Train": 1.0
+},
+"d0080a18a6f0e4e423f04327e5a277c533236d42": {
+"App": 0.714,
+"Eval": 0.286
+},
+"d03e229c4405403e6820db4dafbb89f3db7a75f3": {},
+"d0d72bd1da52f13f16865f7fe9e5375f605d9731": {
+"Data": 0.111,
+"Eval": 0.444,
+"Model": 0.333,
+"Train": 0.111
+},
+"d0f8e4cb5b2afc45b0fa7e670aa5a3bae278373d": {
+"Model": 1.0
+},
+"d0fc86a1b804f4460a346d1b15694f5bf1091c86": {
+"App": 1.0
+},
+"d39540b14b9c910b3034931afb3146783593db0b": {},
+"d3cc764be7f76858c7666c556371b720e3dc9e13": {},
+"d4bf097c6d8e47617c2afd26b8819f8a265c7bf7": {
+"App": 0.75,
+"Model": 0.25
+},
+"d7bfbcf234d4e8a273c57caf9b8d6d91f18ad71c": {
+"App": 1.0
+},
+"d9fa85ca85f63c2eb45f8013db09d6d00cb12d2e": {
+"Data": 0.5,
+"Train": 0.5
+},
+"dacc5e63081c667b8ade986b93615a87d9e0b1ce": {},
+"dc322850a6420192d95cf9d1a84d8ec23c9df6be": {},
+"e11d9d683f00e202801a69d841b95a4ebd34fb2a": {
+"App": 0.667,
+"Eval": 0.333
+},
+"e2efa0b813c808b6dee1b46110c73344f065b73e": {},
+"e3397d6e3216267a5c68f2f718634dc8118b2331": {
+"App": 1.0
+},
+"e353f29aa88ef976652282ebb8674b2992c98ed2": {
+"Data": 0.444,
+"Model": 0.111,
+"Train": 0.444
+},
+"e36b6498417588bf9a764d925f9eb6bebf4ae21e": {},
+"e4d5606a12cd2f2e2f81a3958b2a37d34af3778c": {
+"Model": 1.0
+},
+"e53c149a20a0af6413e2628561ff1f2c21ea6a5d": {},
+"e54510be4bc05a9896b9c484b614cf1711e81b44": {
+"App": 0.5,
+"Data": 0.25,
+"Eval": 0.25
+},
+"ea15078a1717c03fa208ca78d1a27e8eb351abd8": {
+"Data": 0.833,
+"Model": 0.167
+},
+"eb1379ca45775b02d2b6b8b7f0d8464854659dd0": {
+"Model": 1.0
+},
+"eb8da7c21bdd3c2746e2cfbaf0552d2685dd3842": {
+"Eval": 1.0
+},
+"ec3d6674cfee7e4a14e184ffc84fd97239b40a58": {},
+"ec85ce379cf9ce4c342e22d9af72c348712c3d2e": {},
+"eebbfb6dfd5a8e9170f24610db8b36c397e4f49e": {
+"App": 1.0
+},
+"f1f004553b243a3e29626daa996486217fd09d38": {
+"App": 0.8,
+"Model": 0.2
+},
+"fb6101b315a5caff9772a04d4a0966b0acd045b0": {
+"App": 1.0
+},
+"fbae2b9ceadf53ee73b85c6f3cc6ad4ba8f085c3": {
+"Eval": 0.5,
+"Model": 0.5
+},
+"fbf7bf7cac232bfbf162377294bfbbecb0735797": {
+"App": 0.5,
+"Model": 0.5
+},
+"fc3960efab2d1e8fe82c113a9a8a7724a9f2a49b": {},
+"fdf7a5588411b04c9d2dacec20f60b8c2cafd921": {}
+},
+"rules": "9482e71678"
+}
